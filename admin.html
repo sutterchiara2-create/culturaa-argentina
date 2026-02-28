@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · Cultura Argentina</title>
+    <style>
+        :root {
+            --celeste: #6fb6d6;
+            --celeste-oscuro: #5a9ec0;
+            --blanco: #ffffff;
+            --dorado: #d4a017;
+            --dorado-oscuro: #b88a12;
+            --gris: #333333;
+            --gris-claro: #f5f5f5;
+            --rojo: #e74c3c;
+            --verde: #27ae60;
+            --sombra: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--celeste) 0%, #4a8eb0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--sombra);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .header-logo h1 {
+            color: var(--gris);
+            font-size: 28px;
+        }
+
+        .finalizar-btn {
+            background: linear-gradient(135deg, var(--dorado) 0%, var(--dorado-oscuro) 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(212, 160, 23, 0.3);
+        }
+
+        .finalizar-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(212, 160, 23, 0.4);
+        }
+
+        .nuevo-producto {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--sombra);
+        }
+
+        .nuevo-producto h2 {
+            color: var(--dorado);
+            margin-bottom: 20px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nuevo-producto h2::before {
+            content: '➕';
+            font-size: 28px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .campo {
+            margin-bottom: 15px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .campo input,
+        .campo textarea,
+        .campo select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--gris-claro);
+        }
+
+        .campo input:focus,
+        .campo textarea:focus,
+        .campo select:focus {
+            outline: none;
+            border-color: var(--dorado);
+            box-shadow: 0 0 0 4px rgba(212, 160, 23, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .campo textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .imagenes-area {
+            border: 3px dashed var(--celeste);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            background: var(--gris-claro);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .imagenes-area:hover {
+            border-color: var(--dorado);
+            background: #e8f0f5;
+        }
+
+        .imagenes-area.dragover {
+            border-color: var(--verde);
+            background: #d4edda;
+        }
+
+        .imagenes-icono {
+            font-size: 48px;
+            color: var(--celeste);
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .imagenes-texto {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--gris);
+            margin-bottom: 5px;
+        }
+
+        .imagenes-subtexto {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .imagenes-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--sombra);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--rojo);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .preview-item button:hover {
+            transform: scale(1.1);
+            background: #c0392b;
+        }
+
+        .agregar-btn {
+            background: linear-gradient(135deg, var(--verde) 0%, #219a52 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .agregar-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(39, 174, 96, 0.3);
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .producto-card {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--sombra);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .producto-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .producto-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--dorado);
+        }
+
+        .producto-header h3 {
+            color: var(--gris);
+            font-size: 18px;
+        }
+
+        .stock-badge {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .stock-badge.disponible {
+            background: linear-gradient(135deg, var(--verde) 0%, #219a52 100%);
+        }
+
+        .stock-badge.agotado {
+            background: linear-gradient(135deg, var(--rojo) 0%, #c0392b 100%);
+        }
+
+        .imagenes-preview-mini {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .imagen-mini {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid var(--celeste);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .imagen-mini:hover {
+            transform: scale(1.2) rotate(5deg);
+            border-color: var(--dorado);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .botones-accion {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-guardar {
+            background: linear-gradient(135deg, var(--celeste) 0%, var(--celeste-oscuro) 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .btn-guardar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(111, 182, 214, 0.4);
+        }
+
+        .btn-eliminar {
+            background: linear-gradient(135deg, var(--rojo) 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .btn-eliminar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--gris);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .toast.mostrar {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .categoria-nueva-opcion {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .categoria-nueva-opcion.mostrar {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo">
+                <img src="Logo.png" alt="Logo" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22><circle cx=%2230%22 cy=%2230%22 r=%2230%22 fill=%22%23d4a017%22/><text x=%2215%22 y=%2238%22 fill=%22white%22 font-size=%2220%22>C</text></svg>'">
+                <div>
+                    <h1>Panel Administrativo</h1>
+                    <p>Gestioná los productos de la tienda</p>
+                </div>
+            </div>
+            <button class="finalizar-btn" id="finalizarBtn">✅ FINALIZAR EDICIÓN</button>
+        </div>
+
+        <div class="nuevo-producto">
+            <h2>Agregar Nuevo Producto</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="campo">
+                        <label>📦 Nombre del producto</label>
+                        <input type="text" id="nuevoNombre" placeholder="Ej: Mate Imperial Premium">
+                    </div>
+                    
+                    <div class="campo">
+                        <label>🏷️ Categoría</label>
+                        <select id="selectCategoria">
+                            <option value="Mate Imperial">Mate Imperial</option>
+                            <option value="Mate Camionero">Mate Camionero</option>
+                            <option value="Termos">Termos</option>
+                            <option value="Bombillas">Bombillas</option>
+                            <option value="Canastas">Canastas</option>
+                            <option value="Sets">Sets</option>
+                            <option value="nueva">➕ Crear nueva categoría</option>
+                        </select>
+                    </div>
+
+                    <div class="campo categoria-nueva-opcion" id="nuevaCategoriaContainer">
+                        <label>Nueva categoría</label>
+                        <input type="text" id="nuevaCategoriaInput" placeholder="Ej: Mates de madera">
+                    </div>
+
+                    <div class="campo">
+                        <label>💰 Precio ($)</label>
+                        <input type="number" id="nuevoPrecio" value="0" min="0">
+                    </div>
+                    <div class="campo">
+                        <label>📊 Stock</label>
+                        <input type="number" id="nuevoStock" value="1" min="0">
+                    </div>
+                </div>
+                <div>
+                    <div class="campo">
+                        <label>📝 Descripción</label>
+                        <textarea id="nuevaDescripcion" placeholder="Descripción del producto..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label>🖼️ Imágenes (arrastrá, seleccioná o Ctrl+V)</label>
+                <div class="imagenes-area" id="dropArea">
+                    <div class="imagenes-icono">📷</div>
+                    <div class="imagenes-texto">Hacé clic para seleccionar o presioná Ctrl+V para pegar</div>
+                    <div class="imagenes-subtexto">También podés arrastrar y soltar imágenes</div>
+                    <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                </div>
+                <div class="imagenes-preview" id="imagenesPreview"></div>
+            </div>
+
+            <button class="agregar-btn" id="agregarProductoBtn">➕ AGREGAR PRODUCTO</button>
+        </div>
+
+        <h2 style="color: white; margin-bottom: 20px; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">📋 Productos en Tienda</h2>
+        <div id="productosContainer" class="productos-grid"></div>
+    </div>
+
+    <div id="toast" class="toast">✅ Guardado</div>
+
+    <script>
+        // ============================================
+        // ADMIN MEJORADO - CON CATEGORÍAS
+        // ============================================
+        
+        const STORAGE_KEY = 'productos';
+        
+        // Productos iniciales
+        const PRODUCTOS_INICIALES = [
+            {
+                categoria: "Mate Imperial",
+                nombre: "Imperial económico + bombilla",
+                precio: 18000,
+                stock: 5,
+                descripcion: "Mate imperial económico con detalles clásicos.",
+                imagenes: ["imperial-economico-1.png", "imperial-economico-2.png"]
+            },
+            {
+                categoria: "Mate Imperial",
+                nombre: "Imperial premium + bombilla",
+                precio: 28000,
+                stock: 5,
+                descripcion: "Mate imperial premium de calabaza.",
+                imagenes: ["imperial-premium-1.png", "imperial-premium-2.png"]
+            },
+            {
+                categoria: "Mate Camionero",
+                nombre: "Camionero de algarrobo + bombilla",
+                precio: 20000,
+                stock: 5,
+                descripcion: "Mate camionero elaborado en algarrobo.",
+                imagenes: ["camionero-algarrobo-1.png", "camionero-algarrobo-2.png"]
+            }
+        ];
+
+        // Cargar productos
+        let productos = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!productos || productos.length === 0) {
+            productos = [...PRODUCTOS_INICIALES];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+        }
+
+        // Variables para imágenes nuevas
+        let nuevasImagenes = [];
+
+        // Elementos DOM
+        const toast = document.getElementById('toast');
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const imagenesPreview = document.getElementById('imagenesPreview');
+        const selectCategoria = document.getElementById('selectCategoria');
+        const nuevaCategoriaContainer = document.getElementById('nuevaCategoriaContainer');
+
+        // Mostrar/ocultar campo de nueva categoría
+        selectCategoria.addEventListener('change', () => {
+            if (selectCategoria.value === 'nueva') {
+                nuevaCategoriaContainer.classList.add('mostrar');
+            } else {
+                nuevaCategoriaContainer.classList.remove('mostrar');
+            }
+        });
+
+        function mostrarToast(mensaje) {
+            toast.textContent = mensaje;
+            toast.classList.add('mostrar');
+            setTimeout(() => toast.classList.remove('mostrar'), 2000);
+        }
+
+        // ============================================
+        // MANEJO DE IMÁGENES
+        // ============================================
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        dropArea.addEventListener('dragover', () => dropArea.classList.add('dragover'));
+        dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+
+        dropArea.addEventListener('drop', (e) => {
+            dropArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) procesarArchivos(files);
+        });
+
+        dropArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => procesarArchivos(e.target.files));
+
+        document.addEventListener('paste', (e) => {
+            const activeElement = document.activeElement;
+            if (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA') return;
+
+            const items = e.clipboardData.items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) procesarArchivo(blob);
+                    break;
+                }
+            }
+        });
+
+        function procesarArchivos(files) {
+            for (let i = 0; i < files.length; i++) procesarArchivo(files[i]);
+        }
+
+        function procesarArchivo(file) {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                nuevasImagenes.push(e.target.result);
+                actualizarPreviews();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function actualizarPreviews() {
+            imagenesPreview.innerHTML = '';
+            nuevasImagenes.forEach((img, index) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.innerHTML = `<img src="${img}"><button onclick="eliminarPreview(${index})">×</button>`;
+                imagenesPreview.appendChild(item);
+            });
+        }
+
+        window.eliminarPreview = (index) => {
+            nuevasImagenes.splice(index, 1);
+            actualizarPreviews();
+        };
+
+        // ============================================
+        // RENDERIZAR PRODUCTOS
+        // ============================================
+        function renderizarProductos() {
+            const container = document.getElementById('productosContainer');
+            container.innerHTML = '';
+
+            // Actualizar opciones del select con categorías existentes
+            const categoriasExistentes = [...new Set(productos.map(p => p.categoria))];
+            selectCategoria.innerHTML = '';
+            categoriasExistentes.sort().forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                selectCategoria.appendChild(option);
+            });
+            // Agregar opción para nueva categoría
+            const optionNueva = document.createElement('option');
+            optionNueva.value = 'nueva';
+            optionNueva.textContent = '➕ Crear nueva categoría';
+            selectCategoria.appendChild(optionNueva);
+
+            if (productos.length === 0) {
+                container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; background:white; border-radius:20px;"><h3>No hay productos</h3></div>';
+                return;
+            }
+
+            productos.forEach((producto, index) => {
+                const card = document.createElement('div');
+                card.className = 'producto-card';
+                
+                const stockBadge = producto.stock > 0 
+                    ? `<span class="stock-badge disponible">Stock: ${producto.stock}</span>`
+                    : `<span class="stock-badge agotado">AGOTADO</span>`;
+
+                let imagenesHTML = '<div class="imagenes-preview-mini">';
+                if (producto.imagenes && producto.imagenes.length > 0) {
+                    producto.imagenes.forEach(img => {
+                        imagenesHTML += `<img src="${img}" class="imagen-mini" onclick="window.open('${img}')" onerror="this.src='https://via.placeholder.com/60?text=Error'">`;
+                    });
+                }
+                imagenesHTML += '</div>';
+
+                card.innerHTML = `
+                    <div class="producto-header">
+                        <h3>${producto.nombre}</h3>
+                        ${stockBadge}
+                    </div>
+                    ${imagenesHTML}
+                    <div class="campo">
+                        <label>Categoría</label>
+                        <input type="text" class="edit-categoria" value="${producto.categoria.replace(/"/g, '&quot;')}">
+                    </div>
+                    <div class="campo">
+                        <label>Nombre</label>
+                        <input type="text" class="edit-nombre" value="${producto.nombre.replace(/"/g, '&quot;')}">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="campo">
+                            <label>Precio</label>
+                            <input type="number" class="edit-precio" value="${producto.precio}" min="0">
+                        </div>
+                        <div class="campo">
+                            <label>Stock</label>
+                            <input type="number" class="edit-stock" value="${producto.stock}" min="0">
+                        </div>
+                    </div>
+                    <div class="campo">
+                        <label>Descripción</label>
+                        <textarea class="edit-desc">${producto.descripcion || ''}</textarea>
+                    </div>
+                    <div class="campo">
+                        <label>Imágenes (URLs, una por línea)</label>
+                        <textarea class="edit-imagenes">${producto.imagenes ? producto.imagenes.join('\n') : ''}</textarea>
+                    </div>
+                    <div class="botones-accion">
+                        <button class="btn-guardar" onclick="guardarProducto(${index})">💾 Guardar Cambios</button>
+                        <button class="btn-eliminar" onclick="eliminarProducto(${index})">🗑️ Eliminar</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ============================================
+        // GUARDAR PRODUCTO
+        // ============================================
+        window.guardarProducto = function(index) {
+            const card = document.querySelectorAll('.producto-card')[index];
+            if (!card) return;
+
+            const categoria = card.querySelector('.edit-categoria').value.trim();
+            const nombre = card.querySelector('.edit-nombre').value.trim();
+            const precio = parseFloat(card.querySelector('.edit-precio').value) || 0;
+            const stock = parseInt(card.querySelector('.edit-stock').value) || 0;
+            const descripcion = card.querySelector('.edit-desc').value.trim();
+            const imagenesTexto = card.querySelector('.edit-imagenes').value.trim();
+
+            if (!nombre || !categoria) {
+                mostrarToast('❌ Nombre y categoría son obligatorios');
+                return;
+            }
+
+            let imagenes = imagenesTexto.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+            if (imagenes.length === 0) {
+                imagenes = ['https://via.placeholder.com/300?text=Sin+imagen'];
+            }
+
+            productos[index] = {
+                categoria,
+                nombre,
+                precio,
+                stock,
+                descripcion: descripcion || 'Sin descripción',
+                imagenes
+            };
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+            mostrarToast('✅ Producto guardado');
+            
+            const badge = card.querySelector('.stock-badge');
+            if (badge) {
+                badge.textContent = stock > 0 ? `Stock: ${stock}` : 'AGOTADO';
+                badge.className = stock > 0 ? 'stock-badge disponible' : 'stock-badge agotado';
+            }
+        };
+
+        window.eliminarProducto = function(index) {
+            if (confirm('¿Eliminar este producto?')) {
+                productos.splice(index, 1);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+                renderizarProductos();
+                mostrarToast('🗑️ Producto eliminado');
+            }
+        };
+
+        // ============================================
+        // AGREGAR PRODUCTO NUEVO
+        // ============================================
+        document.getElementById('agregarProductoBtn').addEventListener('click', () => {
+            const nombre = document.getElementById('nuevoNombre').value.trim();
+            let categoria = selectCategoria.value;
+            const nuevaCategoria = document.getElementById('nuevaCategoriaInput').value.trim();
+            const precio = parseFloat(document.getElementById('nuevoPrecio').value) || 0;
+            const stock = parseInt(document.getElementById('nuevoStock').value) || 0;
+            const descripcion = document.getElementById('nuevaDescripcion').value.trim();
+
+            // Si seleccionó nueva categoría, usar ese valor
+            if (categoria === 'nueva') {
+                if (!nuevaCategoria) {
+                    mostrarToast('❌ Escribí el nombre de la nueva categoría');
+                    return;
+                }
+                categoria = nuevaCategoria;
+            }
+
+            if (!nombre || !categoria) {
+                mostrarToast('❌ Nombre y categoría son obligatorios');
+                return;
+            }
+
+            if (precio <= 0) {
+                mostrarToast('❌ El precio debe ser mayor a 0');
+                return;
+            }
+
+            let imagenes = nuevasImagenes.length > 0 ? nuevasImagenes : ['https://via.placeholder.com/300?text=Nuevo+producto'];
+
+            const nuevoProducto = {
+                categoria,
+                nombre,
+                precio,
+                stock,
+                descripcion: descripcion || 'Sin descripción',
+                imagenes
+            };
+
+            productos.push(nuevoProducto);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+
+            // Limpiar formulario
+            document.getElementById('nuevoNombre').value = '';
+            document.getElementById('nuevoPrecio').value = '0';
+            document.getElementById('nuevoStock').value = '1';
+            document.getElementById('nuevaDescripcion').value = '';
+            document.getElementById('nuevaCategoriaInput').value = '';
+            selectCategoria.value = 'Mate Imperial';
+            nuevaCategoriaContainer.classList.remove('mostrar');
+            
+            nuevasImagenes = [];
+            actualizarPreviews();
+
+            renderizarProductos();
+            mostrarToast('✅ Producto agregado');
+        });
+
+        // ============================================
+        // FINALIZAR EDICIÓN
+        // ============================================
+        document.getElementById('finalizarBtn').addEventListener('click', () => {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+            mostrarToast('✔️ Cambios guardados. Abriendo tienda...');
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        });
+
+        // Inicializar
+        renderizarProductos();
+    </script>
+</body>
+</html>
